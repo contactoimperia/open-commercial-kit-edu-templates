@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Abierta — Kit Comercial y Plantillas de Consultoría</title>
+  <style>
+    :root { --bg: #f6f7fb; --card: #ffffff; --primary: #1f3a5f; --accent: #2e7d6f; --text: #222; --muted: #5a6472; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; color: var(--primary); }
+    .subtitle { margin: 0 0 20px; font-size: 0.9rem; color: var(--muted); }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 4px; color: var(--primary); }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #d5dbe3; border-radius: 8px; font-size: 0.95rem; }
+    textarea { min-height: 80px; resize: vertical; }
+    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button { border: none; padding: 11px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .proposal-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; background: #fff; }
+    .badge { display: inline-block; background: #e8f3f1; color: var(--accent); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px; }
+    .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .price { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin: 14px 0; }
+    footer { text-align: center; margin-top: 24px; font-size: 0.82rem; color: var(--muted); }
+    @media print { .no-print { display: none; } body { background: #fff; padding: 0; } .container { display: block; } .card { box-shadow: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card no-print">
+      <h1>Kit Comercial — Demo de Plantillas</h1>
+      <p class="subtitle">Arquitectura abierta (MIT) creada por consultoría para transformar consultas en propuestas claras.</p>
+
+      <label for="perfil">Plantilla de servicio (ejemplos abiertos)</label>
+      <select id="perfil" onchange="cargarPerfil()">
+        <option value="asesoria">Asesoría Contable y Tributaria</option>
+        <option value="consultoria">Consultoría de Gestión y Finanzas Pyme</option>
+        <option value="servicios">Servicios Profesionales Independientes</option>
+      </select>
+
+      <label for="cliente">Nombre del cliente o empresa</label>
+      <input id="cliente" value="Comercial Horizonte SpA" oninput="actualizar()" />
+
+      <label for="servicio">Nombre de la propuesta</label>
+      <input id="servicio" oninput="actualizar()" />
+
+      <label for="alcance">Alcance y entregables principales</label>
+      <textarea id="alcance" oninput="actualizar()"></textarea>
+
+      <label for="plazo">Plazo estimado</label>
+      <input id="plazo" oninput="actualizar()" />
+
+      <label for="valor">Inversión</label>
+      <input id="valor" oninput="actualizar()" />
+
+      <div class="actions">
+        <button class="btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button class="btn-accent" onclick="descargarWord()">Descargar en Word (.doc)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="propuesta" class="proposal-box">
+        <span class="badge">PROPUESTA COMERCIAL</span>
+        <h2 id="p-servicio" style="margin: 4px 0 6px; color: #1f3a5f;"></h2>
+        <div class="meta">Preparada para: <strong id="p-cliente"></strong></div>
+        <h4 style="margin: 14px 0 6px;">Alcance del servicio</h4>
+        <p id="p-alcance" style="white-space: pre-line; line-height: 1.5; margin: 0;"></p>
+        <h4 style="margin: 14px 0 6px;">Plazo de ejecución</h4>
+        <p id="p-plazo" style="margin: 0;"></p>
+        <div class="price" id="p-valor"></div>
+        <p style="font-size: 0.82rem; color: #5a6472; margin-top: 16px;">Siguiente paso: confirmar aprobación por escrito para iniciar la etapa de diagnóstico y calendario de trabajo.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="no-print">
+    Demo open-source (Licencia MIT) — Kit Comercial y Plantillas de <a href="https://imperialtda.cl" target="_blank">imperialtda.cl</a>
+  </footer>
+
+  <script>
+    const perfiles = {
+      asesoria: {
+        servicio: "Diagnóstico y Ordenamiento Contable-Tributario",
+        alcance: "• Revisión inicial de situación tributaria y cumplimiento vigente.\n• Ordenamiento contable y calendario mensual de obligaciones.\n• Reunión de seguimiento con indicadores clave de gestión.",
+        plazo: "Implementación inicial en 14 días hábiles",
+        valor: "Inversión: $280.000 CLP + IVA"
+      },
+      consultoria: {
+        servicio: "Consultoría de Procesos Comerciales y Control de Gestión",
+        alcance: "• Mapeo del flujo actual desde la consulta hasta el cierre.\n• Estandarización de respuestas, plantillas y propuesta comercial.\n• Acompañamiento práctico en 2 sesiones de implementación.",
+        plazo: "2 semanas de ejecución",
+        valor: "Inversión: $420.000 CLP + IVA"
+      },
+      servicios: {
+        servicio: "Paquete de Servicios Profesionales a Medida",
+        alcance: "• Levantamiento de requerimientos y definición de objetivos.\n• Entrega de documentación y plantillas editables listas para usar.\n• Sesión de cierre y transferencia de buenas prácticas.",
+        plazo: "Entrega en 10 días hábiles",
+        valor: "Inversión: $350.000 CLP"
+      }
+    };
+
+    function cargarPerfil() {
+      const p = perfiles[document.getElementById("perfil").value];
+      document.getElementById("servicio").value = p.servicio;
+      document.getElementById("alcance").value = p.alcance;
+      document.getElementById("plazo").value = p.plazo;
+      document.getElementById("valor").value = p.valor;
+      actualizar();
+    }
+
+    function actualizar() {
+      document.getElementById("p-cliente").textContent = document.getElementById("cliente").value;
+      document.getElementById("p-servicio").textContent = document.getElementById("servicio").value;
+      document.getElementById("p-alcance").textContent = document.getElementById("alcance").value;
+      document.getElementById("p-plazo").textContent = document.getElementById("plazo").value;
+      document.getElementById("p-valor").textContent = document.getElementById("valor").value;
+    }
+
+    function descargarWord() {
+      const html = "<html><head><meta charset='utf-8'></head><body>" + document.getElementById("propuesta").innerHTML + "</body></html>";
+      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "propuesta-comercial.doc";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    cargarPerfil();
+  </script>
+</body>
+</html>
